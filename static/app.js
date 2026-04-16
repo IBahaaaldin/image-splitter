@@ -287,9 +287,20 @@
     }
   }, { passive: true });
 
-  document.addEventListener('mouseup',     function () { isDraggingV = false; isDraggingH = false; draggingLine = null; });
-  document.addEventListener('touchend',    function () { isDraggingV = false; isDraggingH = false; draggingLine = null; });
-  document.addEventListener('touchcancel', function () { isDraggingV = false; isDraggingH = false; draggingLine = null; });
+  function onDragEnd() {
+    isDraggingV = false;
+    isDraggingH = false;
+    if (draggingLine) {
+      gridColCuts.sort(function (a, b) { return a - b; });
+      gridRowCuts.sort(function (a, b) { return a - b; });
+      renderGridLines();
+      schedulePreviews();
+    }
+    draggingLine = null;
+  }
+  document.addEventListener('mouseup',     onDragEnd);
+  document.addEventListener('touchend',    onDragEnd);
+  document.addEventListener('touchcancel', onDragEnd);
 
   cutRange.addEventListener('input', function () { setPercent(parseInt(this.value, 10)); });
 
@@ -677,33 +688,48 @@
     const iw     = previewImg.naturalWidth;
     const ih     = previewImg.naturalHeight;
     const labels = getPieceLabels();
-    const file   = currentFiles[currentFileIdx];
-    const base   = customName.value.trim() || file.name.replace(/\.[^.]+$/, '');
     const ext    = outputFormat === 'jpg' ? 'jpg' : outputFormat;
     const mime   = outputFormat === 'jpg'  ? 'image/jpeg'
                  : outputFormat === 'webp' ? 'image/webp' : 'image/png';
     const q      = outputFormat !== 'png' ? outputQuality / 100 : undefined;
 
-    getPieceBounds().forEach(function (piece, i) {
-      const canvas = document.createElement('canvas');
-      canvas.width  = Math.max(1, Math.round(iw * piece.w));
-      canvas.height = Math.max(1, Math.round(ih * piece.h));
-      canvas.getContext('2d').drawImage(previewImg,
-        piece.x * iw, piece.y * ih, canvas.width, canvas.height,
-        0, 0, canvas.width, canvas.height
-      );
-      setTimeout(function () {
-        canvas.toBlob(function (blob) {
-          const url = URL.createObjectURL(blob);
-          const a   = document.createElement('a');
-          a.href     = url;
-          a.download = base + '.' + labels[i] + '.' + ext;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-        }, mime, q);
-      }, i * 150);
+    let delayOffset = 0;
+
+    currentFiles.forEach(function (file) {
+      const base = customName.value.trim() || file.name.replace(/\.[^.]+$/, '');
+      // We can only canvas-crop the currently displayed image;
+      // for batch, load each file into a temporary Image element
+      const tempImg = new Image();
+      const objUrl  = URL.createObjectURL(file);
+      tempImg.onload = function () {
+        URL.revokeObjectURL(objUrl);
+        const fw = tempImg.naturalWidth;
+        const fh = tempImg.naturalHeight;
+        getPieceBounds().forEach(function (piece, i) {
+          const canvas = document.createElement('canvas');
+          canvas.width  = Math.max(1, Math.round(fw * piece.w));
+          canvas.height = Math.max(1, Math.round(fh * piece.h));
+          canvas.getContext('2d').drawImage(tempImg,
+            piece.x * fw, piece.y * fh, canvas.width, canvas.height,
+            0, 0, canvas.width, canvas.height
+          );
+          const d = delayOffset;
+          delayOffset += 100;
+          setTimeout(function () {
+            canvas.toBlob(function (blob) {
+              const url = URL.createObjectURL(blob);
+              const a   = document.createElement('a');
+              a.href     = url;
+              a.download = base + '.' + labels[i] + '.' + ext;
+              document.body.appendChild(a);
+              a.click();
+              document.body.removeChild(a);
+              URL.revokeObjectURL(url);
+            }, mime, q);
+          }, d);
+        });
+      };
+      tempImg.src = objUrl;
     });
   });
 
