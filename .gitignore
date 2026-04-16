@@ -1,7 +1,20 @@
-output/
+# Python
 .venv/
+.venv-build/
 __pycache__/
 *.pyc
 *.pyo
+
+# PyInstaller build artifacts
+build/
+dist/
+
+# App output
+output/
+
+# OS / Editor
 .DS_Store
+.vscode/
+
+# Superpowers
 .superpowers/
