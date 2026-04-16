@@ -62,7 +62,7 @@ coll = COLLECT(
 app = BUNDLE(
     coll,
     name='Image Splitter.app',
-    icon=None,
+    icon='AppIcon.icns',
     bundle_identifier='com.bahaa.imagesplitter',
     info_plist={
         'NSHighResolutionCapable': True,
