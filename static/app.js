@@ -152,7 +152,11 @@
     currentFileIdx = idx;
     const file = currentFiles[idx];
     const url = URL.createObjectURL(file);
-    previewImg.onload = function () { URL.revokeObjectURL(url); schedulePreviews(); };
+    previewImg.addEventListener('load', function onLoad() {
+      previewImg.removeEventListener('load', onLoad);
+      URL.revokeObjectURL(url);
+      schedulePreviews();
+    });
     previewImg.src = url;
     previewImg.alt = file.name;
 
@@ -606,6 +610,7 @@
     pieceCountHint.textContent = '';
     modeBtns.forEach(function (b) { b.classList.toggle('active', b.dataset.mode === 'vertical'); });
     splitHandle.style.left = '50%';
+    splitHandleH.style.top  = '50%';
     splitHandle.hidden = false;
     splitHandleH.hidden = true;
     gridLines.hidden    = true;
@@ -636,8 +641,10 @@
         formData.append('col_cuts', gridColCuts.join(','));
         formData.append('row_cuts', gridRowCuts.join(','));
       }
-      const keepSide = currentMode === 'horizontal' ? keepSideH : keepSideV;
-      formData.append('keep_side', keepSide);
+      if (currentMode !== 'grid') {
+        const keepSide = currentMode === 'horizontal' ? keepSideH : keepSideV;
+        formData.append('keep_side', keepSide);
+      }
       formData.append('output_path', outputPath.value.trim());
       formData.append('format', outputFormat);
       formData.append('quality', outputQuality);
@@ -693,8 +700,6 @@
                  : outputFormat === 'webp' ? 'image/webp' : 'image/png';
     const q      = outputFormat !== 'png' ? outputQuality / 100 : undefined;
 
-    let delayOffset = 0;
-
     currentFiles.forEach(function (file) {
       const base = customName.value.trim() || file.name.replace(/\.[^.]+$/, '');
       // We can only canvas-crop the currently displayed image;
@@ -702,6 +707,7 @@
       const tempImg = new Image();
       const objUrl  = URL.createObjectURL(file);
       tempImg.onload = function () {
+        let delayOffset = 0;
         URL.revokeObjectURL(objUrl);
         const fw = tempImg.naturalWidth;
         const fh = tempImg.naturalHeight;
@@ -717,6 +723,7 @@
           delayOffset += 100;
           setTimeout(function () {
             canvas.toBlob(function (blob) {
+              if (!blob) return;
               const url = URL.createObjectURL(blob);
               const a   = document.createElement('a');
               a.href     = url;
