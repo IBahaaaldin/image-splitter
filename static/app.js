@@ -77,8 +77,10 @@
     e.preventDefault();
     dropZone.classList.add('drag-over');
   });
-  dropZone.addEventListener('dragleave', function () {
-    dropZone.classList.remove('drag-over');
+  dropZone.addEventListener('dragleave', function (e) {
+    if (!dropZone.contains(e.relatedTarget)) {
+      dropZone.classList.remove('drag-over');
+    }
   });
   dropZone.addEventListener('drop', function (e) {
     e.preventDefault();
@@ -112,8 +114,9 @@
     setPercent(handlePosFromEvent(e));
   }, { passive: true });
 
-  document.addEventListener('mouseup',  function () { isDraggingHandle = false; });
-  document.addEventListener('touchend', function () { isDraggingHandle = false; });
+  document.addEventListener('mouseup',    function () { isDraggingHandle = false; });
+  document.addEventListener('touchend',   function () { isDraggingHandle = false; });
+  document.addEventListener('touchcancel', function () { isDraggingHandle = false; });
 
   // Keyboard control for split handle
   splitHandle.addEventListener('keydown', function (e) {
@@ -141,6 +144,7 @@
     currentFile = null;
     fileInput.value = '';
     previewImg.src = '';
+    previewImg.alt = '';
     hidePanel(previewArea);
     hidePanel(controls);
     hidePanel(actionRow);
@@ -176,7 +180,8 @@
           'error'
         );
       } else {
-        const fileTags = data.files
+        const files = Array.isArray(data.files) ? data.files : [];
+        const fileTags = files
           .map(function (f) { return '<code>' + escapeHtml(f) + '</code>'; })
           .join(' ');
         showResult(
