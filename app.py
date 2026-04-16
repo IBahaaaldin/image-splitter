@@ -5,6 +5,13 @@ from flask import Flask, jsonify, render_template, request
 from PIL import Image
 from werkzeug.utils import secure_filename
 
+try:
+    import tkinter as tk
+    from tkinter import filedialog
+    _TKINTER_AVAILABLE = True
+except ImportError:
+    _TKINTER_AVAILABLE = False
+
 BASE_DIR   = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "output"
 
@@ -58,14 +65,17 @@ def index():
 
 @app.get("/pick-folder")
 def pick_folder():
-    import tkinter as tk
-    from tkinter import filedialog
-
+    if not _TKINTER_AVAILABLE:
+        return jsonify({"error": "tkinter not available on this system"}), 503
     root = tk.Tk()
     root.withdraw()
     root.wm_attributes("-topmost", True)
-    path = filedialog.askdirectory(title="Choose output folder")
-    root.destroy()
+    try:
+        path = filedialog.askdirectory(title="Choose output folder")
+    except Exception as exc:
+        return jsonify({"error": str(exc)}), 500
+    finally:
+        root.destroy()
     if path:
         return jsonify({"path": path})
     return jsonify({"cancelled": True})
@@ -99,6 +109,10 @@ def split():
     col_cuts = _parse_cuts(request.form.get("col_cuts", ""))
     row_cuts = _parse_cuts(request.form.get("row_cuts", ""))
     keep_side = request.form.get("keep_side", "left")
+    if mode == "vertical" and keep_side not in {"left", "right"}:
+        keep_side = "left"
+    elif mode == "horizontal" and keep_side not in {"top", "bottom"}:
+        keep_side = "top"
 
     raw_path = request.form.get("output_path", "").strip()
     out_dir  = Path(raw_path).expanduser().resolve() if raw_path else OUTPUT_DIR
