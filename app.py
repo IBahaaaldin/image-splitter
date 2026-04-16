@@ -1,9 +1,9 @@
 import io
-import json
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
 from PIL import Image
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
@@ -50,8 +50,9 @@ def split():
         return jsonify({"error": f"Could not process image: {exc}"}), 500
 
     OUTPUT_DIR.mkdir(exist_ok=True)
-    stem = Path(file.filename).stem
-    suffix = Path(file.filename).suffix or ".png"
+    safe_name = secure_filename(file.filename) or "image"
+    stem = Path(safe_name).stem
+    suffix = Path(safe_name).suffix or ".png"
 
     if keep_side == "left":
         pairs = [("left", left_img), ("right", right_img)]

@@ -28,12 +28,12 @@ def test_split_custom_percent():
 def test_split_clamps_min():
     data = make_image(200, 100)
     left, right = split_image(data, cut_percent=5)   # below 10, should clamp to 10
-    assert left.size[0] >= 1
-    assert right.size[0] >= 1
-    assert left.size[0] + right.size[0] == 200
+    assert left.size == (20, 100)
+    assert right.size == (180, 100)
 
 
 def test_split_clamps_max():
     data = make_image(200, 100)
     left, right = split_image(data, cut_percent=95)  # above 90, should clamp to 90
-    assert left.size[0] + right.size[0] == 200
+    assert left.size == (180, 100)
+    assert right.size == (20, 100)
