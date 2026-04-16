@@ -9,6 +9,7 @@ BASE_DIR = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "output"
 
 app = Flask(__name__)
+app.config['MAX_CONTENT_LENGTH'] = 50 * 1024 * 1024  # 50 MB
 
 
 def split_image(image_bytes: bytes, cut_percent: int) -> tuple[Image.Image, Image.Image]:
