@@ -109,6 +109,10 @@ main { max-width: 760px; margin: 0 auto; }
   display: flex; align-items: center; justify-content: center;
   outline: none;
 }
+.split-handle:focus-visible {
+  outline: 3px solid #111;
+  outline-offset: 2px;
+}
 .split-handle::before,
 .split-handle::after {
   content: '';
@@ -151,7 +155,7 @@ main { max-width: 760px; margin: 0 auto; }
   display: flex; justify-content: space-between; align-items: center;
 }
 .ctrl-label span { font-weight: 400; color: #888; }
-input[type=range] {
+.controls input[type=range] {
   width: 100%; height: 4px;
   accent-color: #111;
   cursor: pointer;
@@ -165,7 +169,7 @@ input[type=range] {
   font-size: 0.82rem; font-weight: 500;
   color: #555; background: transparent;
   cursor: pointer; text-align: center;
-  transition: all 0.15s;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
   font-family: inherit;
 }
 .radio-pill.active,
@@ -189,7 +193,7 @@ input[type=range] {
 .result-banner .result-files { font-size: 0.8rem; color: #555; }
 .result-banner .result-files code {
   font-family: ui-monospace, monospace;
-  background: #f0f0f0;
+  background: rgba(0, 0, 0, 0.06);
   padding: 1px 5px;
   border-radius: 4px;
   margin-right: 6px;

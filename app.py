@@ -6,11 +6,9 @@ from PIL import Image
 from werkzeug.utils import secure_filename
 
 BASE_DIR = Path(__file__).resolve().parent
-STATIC_DIR = BASE_DIR / "static"
-
-app = Flask(__name__, static_folder=str(STATIC_DIR), static_url_path="/static")
-
 OUTPUT_DIR = BASE_DIR / "output"
+
+app = Flask(__name__)
 
 
 def split_image(image_bytes: bytes, cut_percent: int) -> tuple[Image.Image, Image.Image]:
