@@ -44,13 +44,23 @@ def split():
     if keep_side not in {"left", "right"}:
         keep_side = "left"
 
+    raw_path = request.form.get("output_path", "").strip()
+    if raw_path:
+        out_dir = Path(raw_path).expanduser().resolve()
+    else:
+        out_dir = OUTPUT_DIR
+
     try:
         image_bytes = file.read()
         left_img, right_img = split_image(image_bytes, cut_percent)
     except Exception as exc:
         return jsonify({"error": f"Could not process image: {exc}"}), 500
 
-    OUTPUT_DIR.mkdir(exist_ok=True)
+    try:
+        out_dir.mkdir(parents=True, exist_ok=True)
+    except Exception as exc:
+        return jsonify({"error": f"Cannot create output folder: {exc}"}), 500
+
     safe_name = secure_filename(file.filename) or "image"
     stem = Path(safe_name).stem
     suffix = Path(safe_name).suffix or ".png"
@@ -62,11 +72,11 @@ def split():
 
     saved = []
     for label, img in pairs:
-        out_path = OUTPUT_DIR / f"{stem}.{label}{suffix}"
+        out_path = out_dir / f"{stem}.{label}{suffix}"
         img.save(out_path)
-        saved.append(out_path.name)
+        saved.append(str(out_path))
 
-    return jsonify({"files": saved})
+    return jsonify({"files": saved, "output_dir": str(out_dir)})
 
 
 if __name__ == "__main__":

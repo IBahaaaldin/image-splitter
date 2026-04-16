@@ -14,9 +14,11 @@
   const cutDisplay  = document.getElementById('cutDisplay');
   const resultBanner = document.getElementById('resultBanner');
   const actionRow   = document.getElementById('actionRow');
-  const splitBtn    = document.getElementById('splitBtn');
-  const resetBtn    = document.getElementById('resetBtn');
-  const radioPills  = document.querySelectorAll('.radio-pill');
+  const splitBtn       = document.getElementById('splitBtn');
+  const resetBtn       = document.getElementById('resetBtn');
+  const outputPathRow  = document.getElementById('outputPathRow');
+  const outputPath     = document.getElementById('outputPath');
+  const radioPills     = document.querySelectorAll('.radio-pill');
 
   let currentFile = null;
   let keepSide = 'left';
@@ -58,6 +60,7 @@
     hidePanel(dropZone);
     showPanel(previewArea);
     showPanel(controls);
+    showPanel(outputPathRow);
     showPanel(actionRow);
     hideResult();
     setPercent(50);
@@ -147,6 +150,7 @@
     previewImg.alt = '';
     hidePanel(previewArea);
     hidePanel(controls);
+    hidePanel(outputPathRow);
     hidePanel(actionRow);
     hideResult();
     showPanel(dropZone);
@@ -168,6 +172,7 @@
     formData.append('image', currentFile);
     formData.append('cut_percent', cutRange.value);
     formData.append('keep_side', keepSide);
+    formData.append('output_path', outputPath.value.trim());
 
     try {
       const res = await fetch('/split', { method: 'POST', body: formData });
@@ -182,11 +187,14 @@
       } else {
         const files = Array.isArray(data.files) ? data.files : [];
         const fileTags = files
-          .map(function (f) { return '<code>' + escapeHtml(f) + '</code>'; })
+          .map(function (f) { return '<code>' + escapeHtml(f.split('/').pop()) + '</code>'; })
           .join(' ');
+        const dirHint = data.output_dir
+          ? '<div style="margin-top:4px;font-size:0.78rem;color:#4b7a5a">→ ' + escapeHtml(data.output_dir) + '</div>'
+          : '';
         showResult(
           '<div class="result-title">Saved successfully</div>' +
-          '<div class="result-files">' + fileTags + '</div>',
+          '<div class="result-files">' + fileTags + dirHint + '</div>',
           'success'
         );
       }

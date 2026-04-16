@@ -82,6 +82,12 @@
         </div>
       </div>
 
+      <!-- Output path (hidden until file selected) -->
+      <div class="output-path-row" id="outputPathRow" hidden>
+        <label class="ctrl-label" for="outputPath">Save to folder</label>
+        <input type="text" id="outputPath" class="path-input" placeholder="Default: ./output  (paste any absolute path, e.g. ~/Desktop)">
+      </div>
+
       <!-- Result banner (hidden until split completes) -->
       <div class="result-banner" id="resultBanner" hidden role="alert"></div>
 
@@ -89,7 +95,6 @@
       <div class="action-row" id="actionRow" hidden>
         <button class="btn-primary" id="splitBtn" type="button">Split &amp; Save</button>
         <button class="btn-secondary" id="resetBtn" type="button">Reset</button>
-        <span class="output-hint">Saved to ./output/</span>
       </div>
 
     </div>
