@@ -21,5 +21,11 @@ pip install flask pillow werkzeug pywebview pyinstaller pyinstaller-hooks-contri
 echo "Building .app bundle..."
 pyinstaller ImageSplitter.spec --noconfirm
 
+if [ ! -d "dist/Image Splitter.app" ]; then
+  echo "Error: Failed to create dist/Image Splitter.app"
+  exit 1
+fi
+
 echo ""
 echo "Done → dist/Image Splitter.app"
+echo "  Drag it to /Applications to install."
