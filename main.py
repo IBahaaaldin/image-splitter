@@ -22,7 +22,12 @@ def find_free_port() -> int:
 
 
 def start_server(port: int) -> None:
-    flask_app.run(host='127.0.0.1', port=port, debug=False, use_reloader=False)
+    import logging
+    try:
+        flask_app.run(host='127.0.0.1', port=port, debug=False, use_reloader=False)
+    except Exception:
+        logging.exception('Flask server failed to start on port %d', port)
+        raise
 
 
 def wait_for_server(port: int, timeout: float = 10.0) -> None:
@@ -41,9 +46,22 @@ if __name__ == '__main__':
     import webview
 
     port = find_free_port()
-    t = threading.Thread(target=start_server, args=(port,), daemon=True)
+    _server_exc: list = []
+
+    def _run_server() -> None:
+        try:
+            start_server(port)
+        except Exception as exc:
+            _server_exc.append(exc)
+
+    t = threading.Thread(target=_run_server, daemon=True)
     t.start()
-    wait_for_server(port)
+    try:
+        wait_for_server(port)
+    except RuntimeError as exc:
+        if _server_exc:
+            raise RuntimeError(f'Flask failed: {_server_exc[0]}') from _server_exc[0]
+        raise
     webview.create_window(
         'Image Splitter',
         f'http://127.0.0.1:{port}',

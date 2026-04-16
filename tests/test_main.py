@@ -17,12 +17,21 @@ def test_find_free_port_is_bindable():
 
 
 def test_wait_for_server_success():
+    import threading
     from main import find_free_port, wait_for_server
     port = find_free_port()
     srv = socket.socket()
     srv.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
     srv.bind(('127.0.0.1', port))
     srv.listen(1)
+
+    def _accept():
+        try:
+            srv.accept()
+        except OSError:
+            pass
+
+    threading.Thread(target=_accept, daemon=True).start()
     try:
         wait_for_server(port, timeout=2.0)
     finally:
