@@ -37,14 +37,23 @@
   <main>
     <div class="hero">
       <h1>Split images <span>in seconds.</span></h1>
-      <p>Upload any photo, drag the split line to the exact position you want, and save both halves instantly to your local output folder.</p>
+      <p>Upload any photo, choose a split mode, set the cut position, and save every piece instantly.</p>
     </div>
 
     <div class="card" id="mainCard">
 
+      <!-- Batch strip: shown when >1 file is loaded -->
+      <div class="batch-strip" id="batchStrip" hidden>
+        <div class="batch-thumbs" id="batchThumbs"></div>
+        <label class="batch-add" title="Add more images" tabindex="0" aria-label="Add more images">
+          <input type="file" id="batchAddInput" accept="image/*" multiple hidden>
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><line x1="8" y1="3" x2="8" y2="13"/><line x1="3" y1="8" x2="13" y2="8"/></svg>
+        </label>
+      </div>
+
       <!-- Drop zone -->
       <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Upload image">
-        <input type="file" id="fileInput" accept="image/*" hidden>
+        <input type="file" id="fileInput" accept="image/*" multiple hidden>
         <div class="drop-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="16 16 12 12 8 16"/>
@@ -57,44 +66,131 @@
         <div class="drop-formats">PNG · JPG · WEBP · BMP · TIFF</div>
       </div>
 
-      <!-- Preview area (hidden until file selected) -->
+      <!-- Preview area -->
       <div class="preview-area" id="previewArea" hidden>
         <div class="preview-wrap" id="previewWrap">
           <img id="previewImg" alt="Preview" draggable="false">
+
+          <!-- Vertical split handle -->
           <div class="split-handle" id="splitHandle" role="slider" aria-label="Split position" aria-valuemin="10" aria-valuemax="90" aria-valuenow="50" tabindex="0">
             <div class="split-pill" id="splitPill">50%</div>
+          </div>
+
+          <!-- Horizontal split handle (hidden by default) -->
+          <div class="split-handle-h" id="splitHandleH" role="slider" aria-label="Horizontal split position" aria-valuemin="10" aria-valuemax="90" aria-valuenow="50" tabindex="0" hidden>
+            <div class="split-pill-h" id="splitPillH">50%</div>
+          </div>
+
+          <!-- Grid lines overlay (hidden by default) -->
+          <div class="grid-lines" id="gridLines" hidden></div>
+
+          <!-- Frosted glass mode switcher (hidden until image loaded) -->
+          <div class="mode-switcher" id="modeSwitcher" hidden>
+            <button class="mode-btn active" data-mode="vertical" type="button" title="Vertical split" aria-label="Vertical split">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2" stroke-width="1.5"/><line x1="8" y1="1" x2="8" y2="15"/></svg>
+            </button>
+            <button class="mode-btn" data-mode="horizontal" type="button" title="Horizontal split" aria-label="Horizontal split">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2" stroke-width="1.5"/><line x1="1" y1="8" x2="15" y2="8"/></svg>
+            </button>
+            <button class="mode-btn" data-mode="grid" type="button" title="Grid split" aria-label="Grid split">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2" stroke-width="1.5"/><line x1="8" y1="1" x2="8" y2="15"/><line x1="1" y1="8" x2="15" y2="8"/></svg>
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Controls (hidden until file selected) -->
+      <!-- Live piece preview strip (hidden until image loaded) -->
+      <div class="piece-preview" id="piecePreview" hidden>
+        <div class="piece-preview-label">Preview pieces</div>
+        <div class="pieces-row" id="piecesRow"></div>
+      </div>
+
+      <!-- Controls -->
       <div class="controls" id="controls" hidden>
-        <div class="ctrl-group">
+        <!-- Cut position (vertical + horizontal modes) -->
+        <div class="ctrl-group" id="cutGroup">
           <div class="ctrl-label">Cut position <span id="cutDisplay">50%</span></div>
           <input type="range" id="cutRange" min="10" max="90" value="50" aria-label="Cut position">
         </div>
-        <div class="ctrl-group">
-          <div class="ctrl-label" id="keepSideLabel">Name first half</div>
-          <div class="radio-row" role="group" aria-labelledby="keepSideLabel">
+        <!-- Name order — vertical -->
+        <div class="ctrl-group" id="vNameGroup">
+          <div class="ctrl-label" id="vNameLabel">Name first half</div>
+          <div class="radio-row" id="vRadioRow" role="group" aria-labelledby="vNameLabel">
             <button class="radio-pill active" data-value="left" type="button">Left first</button>
             <button class="radio-pill" data-value="right" type="button">Right first</button>
           </div>
         </div>
+        <!-- Name order — horizontal (hidden by default) -->
+        <div class="ctrl-group" id="hNameGroup" hidden>
+          <div class="ctrl-label" id="hNameLabel">Name first half</div>
+          <div class="radio-row" id="hRadioRow" role="group" aria-labelledby="hNameLabel">
+            <button class="radio-pill active" data-value="top" type="button">Top first</button>
+            <button class="radio-pill" data-value="bottom" type="button">Bottom first</button>
+          </div>
+        </div>
+        <!-- Grid preset controls (full-width, hidden by default) -->
+        <div class="ctrl-group grid-full" id="gridControls" hidden>
+          <div class="ctrl-label">Grid preset</div>
+          <div class="grid-presets" id="gridPresets">
+            <button class="preset-btn active" data-cols="2" data-rows="2" type="button">2×2</button>
+            <button class="preset-btn" data-cols="3" data-rows="2" type="button">3×2</button>
+            <button class="preset-btn" data-cols="3" data-rows="3" type="button">3×3</button>
+            <button class="preset-btn" data-cols="4" data-rows="2" type="button">4×2</button>
+            <button class="preset-btn" data-cols="4" data-rows="3" type="button">4×3</button>
+            <button class="preset-btn" data-cols="0" data-rows="0" type="button">Custom</button>
+          </div>
+        </div>
       </div>
 
-      <!-- Output path (hidden until file selected) -->
+      <!-- Format row (hidden until image loaded) -->
+      <div class="format-row" id="formatRow" hidden>
+        <div>
+          <div class="ctrl-label">Format</div>
+          <div class="format-seg" role="group" aria-label="Output format">
+            <button class="fmt-btn active" data-fmt="png" type="button">PNG</button>
+            <button class="fmt-btn" data-fmt="jpg" type="button">JPG</button>
+            <button class="fmt-btn" data-fmt="webp" type="button">WEBP</button>
+          </div>
+        </div>
+        <div class="quality-group" id="qualityGroup" hidden>
+          <div class="ctrl-label">Quality <span id="qualityDisplay">85%</span></div>
+          <input type="range" id="qualityRange" min="10" max="100" value="85" aria-label="Output quality">
+        </div>
+      </div>
+
+      <!-- Custom filename row (hidden until image loaded) -->
+      <div class="custom-name-row" id="customNameRow" hidden>
+        <label class="ctrl-label" for="customName">Output filename</label>
+        <input type="text" id="customName" class="path-input" placeholder="Leave empty to use original filename">
+        <div class="name-hint" id="nameHint"></div>
+      </div>
+
+      <!-- Output path row (hidden until image loaded) -->
       <div class="output-path-row" id="outputPathRow" hidden>
         <label class="ctrl-label" for="outputPath">Save to folder</label>
-        <input type="text" id="outputPath" class="path-input" placeholder="Default: ./output  (paste any absolute path, e.g. ~/Desktop)">
+        <div class="path-wrap">
+          <input type="text" id="outputPath" class="path-input" placeholder="Default: ./output  (click 📁 to browse)">
+          <button class="path-browse-btn" id="browseBtn" type="button" title="Browse for folder" aria-label="Browse for folder">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h6l2 2h8v10H2z"/></svg>
+          </button>
+        </div>
       </div>
 
-      <!-- Result banner (hidden until split completes) -->
+      <!-- Recent folders (hidden until localStorage has entries) -->
+      <div class="recent-row" id="recentRow" hidden>
+        <span class="recent-label">Recent:</span>
+        <div class="recent-pills" id="recentPills"></div>
+      </div>
+
+      <!-- Result banner -->
       <div class="result-banner" id="resultBanner" hidden role="alert"></div>
 
-      <!-- Action row (hidden until file selected) -->
+      <!-- Action row -->
       <div class="action-row" id="actionRow" hidden>
         <button class="btn-primary" id="splitBtn" type="button">Split &amp; Save</button>
+        <button class="btn-download" id="downloadBtn" type="button">⬇ Download</button>
         <button class="btn-secondary" id="resetBtn" type="button">Reset</button>
+        <span class="output-hint" id="pieceCountHint"></span>
       </div>
 
     </div>
