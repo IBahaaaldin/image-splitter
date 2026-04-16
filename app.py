@@ -1,16 +1,10 @@
 import io
+import subprocess
 from pathlib import Path
 
 from flask import Flask, jsonify, render_template, request
 from PIL import Image
 from werkzeug.utils import secure_filename
-
-try:
-    import tkinter as tk
-    from tkinter import filedialog
-    _TKINTER_AVAILABLE = True
-except ImportError:
-    _TKINTER_AVAILABLE = False
 
 BASE_DIR   = Path(__file__).resolve().parent
 OUTPUT_DIR = BASE_DIR / "output"
@@ -65,17 +59,14 @@ def index():
 
 @app.get("/pick-folder")
 def pick_folder():
-    if not _TKINTER_AVAILABLE:
-        return jsonify({"error": "tkinter not available on this system"}), 503
-    root = tk.Tk()
-    root.withdraw()
-    root.wm_attributes("-topmost", True)
-    try:
-        path = filedialog.askdirectory(title="Choose output folder")
-    except Exception as exc:
-        return jsonify({"error": str(exc)}), 500
-    finally:
-        root.destroy()
+    script = 'POSIX path of (choose folder with prompt "Choose output folder")'
+    result = subprocess.run(
+        ["osascript", "-e", script],
+        capture_output=True, text=True
+    )
+    if result.returncode != 0:
+        return jsonify({"cancelled": True})
+    path = result.stdout.strip()
     if path:
         return jsonify({"path": path})
     return jsonify({"cancelled": True})
