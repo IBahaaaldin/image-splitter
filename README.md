@@ -1,10 +1,12 @@
 # Image Splitter
 
+![A photo of a lamp being cut into four pieces](preview.webp)
+
 A fast, modern tool for splitting images — available as a **web app** and a **native macOS desktop app**.
 
 Split any photo vertically, horizontally, or into a custom grid. Preview every piece live, pick your output format, and save or download instantly.
 
-Built by [Bahaa Mohammed](https://ibahaaaldin.github.io/) · Full-Stack Product Engineer · Dubai, UAE
+Built by [Bahaa Mohammed](https://ibahaaaldin.github.io/) · Full-Stack Developer · Dubai, UAE
 
 ---
 
